@@ -1,0 +1,90 @@
+{% extends 'marketplace/base.html' %}
+{% load static humanize %}
+{% block title %}Book {{ provider.name }} — CityServe{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+
+  <h2 class="mb-4">Book {{ provider.name }}</h2>
+
+  <div class="cs-stepper">
+    <div class="cs-step active"><div class="cs-step-circle">1</div><div class="cs-step-label">Service</div></div>
+    <div class="cs-step-line"></div>
+    <div class="cs-step"><div class="cs-step-circle">2</div><div class="cs-step-label">Date &amp; time</div></div>
+    <div class="cs-step-line"></div>
+    <div class="cs-step"><div class="cs-step-circle">3</div><div class="cs-step-label">Address</div></div>
+    <div class="cs-step-line"></div>
+    <div class="cs-step"><div class="cs-step-circle">4</div><div class="cs-step-label">Review</div></div>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <!-- Step 1: service / provider summary -->
+    <div class="cs-step-pane active">
+      <div class="cs-filter-panel mb-3">
+        <div class="d-flex align-items-center gap-3">
+          <div class="cs-profile-avatar" style="background:var(--navy-800);color:#fff;width:56px;height:56px;font-size:1.1rem;">{{ provider.name|slice:":1" }}</div>
+          <div>
+            <h5 class="mb-0">{{ provider.name }}</h5>
+            <p class="text-muted small mb-0">{{ provider.tagline|default:provider.category.name }} · {{ provider.location }}</p>
+          </div>
+          <div class="ms-auto cs-price">₹{{ provider.starting_price|intcomma }} <small>starting</small></div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-navy" data-step-next>Continue</button>
+    </div>
+
+    <!-- Step 2: date & time -->
+    <div class="cs-step-pane">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">{{ form.scheduled_date.label }}</label>
+        {{ form.scheduled_date }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Preferred time</label>
+        {{ form.scheduled_time }}
+      </div>
+      <button type="button" class="btn btn-outline-navy me-2" data-step-prev>Back</button>
+      <button type="button" class="btn btn-navy" data-step-next>Continue</button>
+    </div>
+
+    <!-- Step 3: address -->
+    <div class="cs-step-pane">
+      <div class="mb-3">
+        <label class="form-label fw-semibold">{{ form.customer_name.label }}</label>
+        {{ form.customer_name }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">{{ form.customer_phone.label }}</label>
+        {{ form.customer_phone }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">{{ form.address.label }}</label>
+        {{ form.address }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Notes (optional)</label>
+        {{ form.notes }}
+      </div>
+      <button type="button" class="btn btn-outline-navy me-2" data-step-prev>Back</button>
+      <button type="button" class="btn btn-navy" data-step-next>Review booking</button>
+    </div>
+
+    <!-- Step 4: review & confirm -->
+    <div class="cs-step-pane">
+      <div class="cs-filter-panel mb-3">
+        <p class="small text-muted mb-2">Please double-check your details before confirming — the provider will be notified immediately.</p>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted small">Provider</span><strong class="small">{{ provider.name }}</strong></div>
+        <div class="d-flex justify-content-between py-1"><span class="text-muted small">Starting price</span><strong class="small">₹{{ provider.starting_price|intcomma }}</strong></div>
+      </div>
+      <button type="button" class="btn btn-outline-navy me-2" data-step-prev>Back</button>
+      <button type="submit" class="btn btn-amber btn-lg">Confirm booking</button>
+    </div>
+
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/main.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}My bookings — CityServe{% endblock %}
+{% block content %}
+<div class="container py-4">
+
+  <div class="cs-section-head">
+    <div>
+      <h2>My bookings</h2>
+      <p>This demo looks bookings up by phone number instead of a login. Try <code>9876500000</code> after seeding demo data.</p>
+    </div>
+  </div>
+
+  <form method="get" class="row g-2 mb-4" style="max-width: 420px;">
+    <div class="col-8">
+      <input type="text" name="phone" class="form-control" placeholder="Enter your phone number" value="{{ phone }}">
+    </div>
+    <div class="col-4 d-grid">
+      <button class="btn btn-navy" type="submit">Look up</button>
+    </div>
+  </form>
+
+  {% if stats %}
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">{{ stats.upcoming }}</div><div class="label">Upcoming bookings</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">{{ stats.completed }}</div><div class="label">Completed services</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">{{ stats.pending }}</div><div class="label">Pending requests</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">₹{{ stats.total_spent }}</div><div class="label">Total spending</div></div>
+    </div>
+  </div>
+
+  {% if bookings %}
+  <div class="row g-3">
+    {% for b in bookings %}
+    <div class="col-md-6">
+      <div class="cs-filter-panel">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h5 class="h6 mb-1">{{ b.provider.category.icon }} {{ b.provider.category.name }}</h5>
+            <p class="mb-1 small text-muted">{{ b.provider.name }}</p>
+            <p class="mb-0 small">{{ b.scheduled_date }} · {{ b.scheduled_time }}</p>
+          </div>
+          <span class="badge {% if b.status == 'completed' %}bg-success{% elif b.status == 'cancelled' %}bg-danger{% elif b.status == 'pending' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+            {{ b.get_status_display }}
+          </span>
+        </div>
+        <a href="{% url 'marketplace:booking_tracking' b.pk %}" class="btn btn-outline-navy btn-sm mt-3">Track booking</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="cs-empty-state">
+    <i class="bi bi-calendar-x"></i>
+    <p class="mb-0">No bookings found for that number.</p>
+  </div>
+  {% endif %}
+  {% elif phone %}
+  <div class="cs-empty-state">
+    <i class="bi bi-calendar-x"></i>
+    <p class="mb-0">No bookings found for that number.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

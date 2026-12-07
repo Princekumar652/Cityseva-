@@ -1,0 +1,65 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}Provider dashboard — CityServe{% endblock %}
+{% block content %}
+<div class="container py-4">
+
+  <div class="cs-section-head">
+    <div>
+      <h2>Provider dashboard</h2>
+      <p>This demo picks a provider from a dropdown instead of a login — swap in real auth for production.</p>
+    </div>
+  </div>
+
+  <form method="get" class="row g-2 mb-4" style="max-width: 420px;">
+    <div class="col-8">
+      <select name="provider" class="form-select">
+        <option value="">Select your profile</option>
+        {% for p in providers %}
+        <option value="{{ p.pk }}" {% if provider and provider.pk == p.pk %}selected{% endif %}>{{ p.name }} · {{ p.category.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-4 d-grid">
+      <button class="btn btn-navy" type="submit">View dashboard</button>
+    </div>
+  </form>
+
+  {% if provider %}
+  <p class="mb-3">Welcome back, {{ provider.name }} 👋</p>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="cs-stat-card"><div class="num">{{ stats.today }}</div><div class="label">Today's jobs</div></div></div>
+    <div class="col-6 col-md-3"><div class="cs-stat-card"><div class="num">{{ stats.pending }}</div><div class="label">Pending requests</div></div></div>
+    <div class="col-6 col-md-3"><div class="cs-stat-card"><div class="num">{{ stats.completed }}</div><div class="label">Completed jobs</div></div></div>
+    <div class="col-6 col-md-3"><div class="cs-stat-card"><div class="num">₹{{ stats.earnings }}</div><div class="label">Total earnings</div></div></div>
+  </div>
+
+  <h5 class="h6 mb-3">Booking requests</h5>
+  {% if bookings %}
+  <div class="row g-3">
+    {% for b in bookings %}
+    <div class="col-md-6">
+      <div class="cs-filter-panel">
+        <div class="d-flex justify-content-between align-items-start">
+          <div>
+            <h6 class="mb-1">{{ b.customer_name }}</h6>
+            <p class="mb-1 small text-muted">{{ b.address|truncatechars:40 }}</p>
+            <p class="mb-0 small">{{ b.scheduled_date }} · {{ b.scheduled_time }}</p>
+          </div>
+          <span class="badge {% if b.status == 'completed' %}bg-success{% elif b.status == 'cancelled' %}bg-danger{% elif b.status == 'pending' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+            {{ b.get_status_display }}
+          </span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="cs-empty-state">
+    <i class="bi bi-inbox"></i>
+    <p class="mb-0">No booking requests yet.</p>
+  </div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

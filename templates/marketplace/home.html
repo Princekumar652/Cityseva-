@@ -1,0 +1,144 @@
+{% extends 'marketplace/base.html' %}
+{% load static %}
+{% block content %}
+
+<section class="cs-hero">
+  <svg class="cs-hero-skyline" viewBox="0 0 400 260" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <rect x="20" y="120" width="40" height="140" fill="#ffffff" opacity="0.08"/>
+    <rect x="70" y="80" width="34" height="180" fill="#ffffff" opacity="0.10"/>
+    <rect x="115" y="150" width="30" height="110" fill="#ffffff" opacity="0.07"/>
+    <rect x="155" y="60" width="42" height="200" fill="#ffffff" opacity="0.12"/>
+    <rect x="207" y="110" width="36" height="150" fill="#ffffff" opacity="0.08"/>
+    <rect x="253" y="90" width="30" height="170" fill="#ffffff" opacity="0.10"/>
+    <rect x="293" y="140" width="38" height="120" fill="#ffffff" opacity="0.07"/>
+    <rect x="341" y="70" width="32" height="190" fill="#ffffff" opacity="0.11"/>
+  </svg>
+  <div class="container position-relative">
+    <div class="row">
+      <div class="col-lg-7">
+        <h1>Home services your neighbours already trust</h1>
+        <p class="lead mt-3">Plumbers, electricians, painters and cleaners — verified, rated, and booked in under a minute.</p>
+        <div class="cs-hero-stats">
+          <div>
+            <div class="stat-num">{{ categories|length }}+</div>
+            <div class="stat-label">Service categories</div>
+          </div>
+          <div>
+            <div class="stat-num">500+</div>
+            <div class="stat-label">Verified providers</div>
+          </div>
+          <div>
+            <div class="stat-num">4.7★</div>
+            <div class="stat-label">Average rating</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <form class="cs-search-card" action="{% url 'marketplace:search' %}" method="get">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-6">
+        <label class="form-label small fw-semibold mb-1">What service do you need?</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" class="form-control border-start-0" placeholder="Search plumber, electrician, cleaner…">
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold mb-1">Location</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white border-end-0"><i class="bi bi-geo-alt"></i></span>
+          <input type="text" name="location" class="form-control border-start-0" placeholder="Your area or locality">
+        </div>
+      </div>
+      <div class="col-md-2 d-grid">
+        <label class="form-label small fw-semibold mb-1 d-none d-md-block">&nbsp;</label>
+        <button class="btn btn-navy btn-lg" type="submit">Search</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<section class="container mt-5 pt-3">
+  <div class="cs-section-head">
+    <div>
+      <h2>Popular services</h2>
+      <p>Browse by category — every listing below is managed live from the admin panel.</p>
+    </div>
+    <a href="{% url 'marketplace:search' %}" class="btn btn-outline-navy d-none d-sm-inline-flex">View all</a>
+  </div>
+
+  {% if categories %}
+  <div class="row g-3">
+    {% for cat in categories %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <a class="cs-category-tile" href="{% url 'marketplace:search' %}?category={{ cat.slug }}">
+        <div class="icon-wrap"><i class="bi {{ cat.icon }}"></i></div>
+        <h4>{{ cat.name }}</h4>
+        <p>{{ cat.description|default:cat.provider_count|default:"" }}</p>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="cs-empty-state">
+    <i class="bi bi-inboxes"></i>
+    <p class="mb-0">No categories yet — add some from the Django admin to see them appear here.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="container mt-5 pt-3">
+  <div class="cs-section-head">
+    <div>
+      <h2>Featured providers</h2>
+      <p>Top-rated professionals near you, refreshed from live bookings and reviews.</p>
+    </div>
+  </div>
+
+  {% if featured_providers %}
+  <div class="row g-3">
+    {% for provider in featured_providers %}
+    <div class="col-md-6 col-lg-3">
+      {% include 'marketplace/_provider_card.html' with provider=provider %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="cs-empty-state">
+    <i class="bi bi-person-workspace"></i>
+    <p class="mb-0">No providers yet. Run <code>python manage.py seed_data</code> or add some from the admin.</p>
+  </div>
+  {% endif %}
+</section>
+
+<section class="container mt-5 pt-3 mb-5">
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="cs-filter-panel h-100">
+        <div class="icon-wrap mb-2"><i class="bi bi-patch-check-fill" style="color:var(--green-600)"></i></div>
+        <h4 class="h6 mb-1">Verified professionals</h4>
+        <p class="small text-muted mb-0">Every provider is ID-checked before they can list a service.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="cs-filter-panel h-100">
+        <div class="icon-wrap mb-2"><i class="bi bi-cash-coin" style="color:var(--amber-600)"></i></div>
+        <h4 class="h6 mb-1">Upfront pricing</h4>
+        <p class="small text-muted mb-0">See starting prices before you book — no surprise call-out fees.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="cs-filter-panel h-100">
+        <div class="icon-wrap mb-2"><i class="bi bi-clock-history" style="color:var(--navy-800)"></i></div>
+        <h4 class="h6 mb-1">Live booking tracking</h4>
+        <p class="small text-muted mb-0">Follow your request from confirmed to completed, step by step.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

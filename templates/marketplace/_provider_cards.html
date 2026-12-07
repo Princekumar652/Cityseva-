@@ -1,0 +1,14 @@
+{% if providers %}
+  {% for provider in providers %}
+  <div class="col-md-6 col-lg-4">
+    {% include 'marketplace/_provider_card.html' with provider=provider %}
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="col-12">
+    <div class="cs-empty-state">
+      <i class="bi bi-search"></i>
+      <p class="mb-0">No providers match those filters. Try widening your search.</p>
+    </div>
+  </div>
+{% endif %}

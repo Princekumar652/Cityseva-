@@ -1,0 +1,98 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}Admin dashboard — CityServe{% endblock %}
+{% block content %}
+<div class="container py-4">
+
+  <div class="cs-section-head">
+    <div>
+      <h2>Admin dashboard</h2>
+      <p>All bookings across every provider, at a glance.</p>
+    </div>
+    <a href="/admin/marketplace/booking/" class="btn btn-outline-navy">Manage in Django Admin</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">{{ stats.total }}</div><div class="label">Total bookings</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">{{ stats.completed }}</div><div class="label">Completed</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">{{ stats.cancelled }}</div><div class="label">Cancelled</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">₹{{ stats.revenue }}</div><div class="label">Revenue (completed)</div></div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-5">
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">{{ stats.pending }}</div><div class="label">Pending</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">{{ stats.confirmed }}</div><div class="label">Confirmed</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">{{ stats.on_the_way }}</div><div class="label">On the way</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="cs-stat-card"><div class="num">{{ stats.started }}</div><div class="label">In progress</div></div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <h5 class="h6 mb-3">Recent bookings</h5>
+      {% if recent_bookings %}
+      <div class="table-responsive cs-filter-panel">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr class="small text-muted">
+              <th>#</th><th>Customer</th><th>Provider</th><th>Date</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in recent_bookings %}
+            <tr>
+              <td class="small">{{ b.pk }}</td>
+              <td class="small">{{ b.customer_name }}</td>
+              <td class="small">{{ b.provider.name }} <span class="text-muted">({{ b.provider.category.name }})</span></td>
+              <td class="small">{{ b.scheduled_date }} · {{ b.scheduled_time }}</td>
+              <td>
+                <span class="badge {% if b.status == 'completed' %}bg-success{% elif b.status == 'cancelled' %}bg-danger{% elif b.status == 'pending' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+                  {{ b.get_status_display }}
+                </span>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="cs-empty-state">
+        <i class="bi bi-inbox"></i>
+        <p class="mb-0">No bookings yet. Run <code>python manage.py seed_data</code>.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+      <h5 class="h6 mb-3">Top providers</h5>
+      {% for p in top_providers %}
+      <div class="cs-filter-panel mb-2">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <strong class="small">{{ p.name }}</strong>
+            <div class="text-muted small">{{ p.category.name }} · {{ p.jobs_completed }} jobs</div>
+          </div>
+          <span class="cs-rating"><i class="bi bi-star-fill"></i> {{ p.rating }}</span>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-muted small">No providers yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

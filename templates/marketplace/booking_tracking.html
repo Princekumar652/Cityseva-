@@ -1,0 +1,54 @@
+{% extends 'marketplace/base.html' %}
+{% block title %}Booking #{{ booking.pk }} — CityServe{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width: 640px;">
+
+  <div class="text-center mb-4">
+    <i class="bi bi-check-circle-fill" style="font-size:2.6rem;color:var(--green-600)"></i>
+    <h2 class="mt-2">Booking confirmed</h2>
+    <p class="text-muted">Booking #{{ booking.pk }} with {{ booking.provider.name }} · {{ booking.scheduled_date }} at {{ booking.scheduled_time }}</p>
+  </div>
+
+  <div class="cs-filter-panel mb-4">
+    {% with step=booking.status_step_index %}
+    <div class="cs-track">
+      <div class="cs-track-item {% if booking.status == 'cancelled' %}cancelled{% elif step >= 0 %}done{% endif %}">
+        <h6>Booking created</h6>
+        <span>Your request was sent to {{ booking.provider.name }}.</span>
+      </div>
+      <div class="cs-track-item {% if booking.status == 'cancelled' %}{% elif step > 1 %}done{% elif step == 1 %}current{% endif %}">
+        <h6>Provider accepted</h6>
+        <span>Confirmed by the provider.</span>
+      </div>
+      <div class="cs-track-item {% if step > 2 %}done{% elif step == 2 %}current{% endif %}">
+        <h6>Provider on the way</h6>
+        <span>Heading to your address.</span>
+      </div>
+      <div class="cs-track-item {% if step > 3 %}done{% elif step == 3 %}current{% endif %}">
+        <h6>Service started</h6>
+        <span>Work is in progress.</span>
+      </div>
+      <div class="cs-track-item {% if step == 4 %}done current{% endif %}">
+        <h6>Completed</h6>
+        <span>Job done — you'll be asked to leave a review.</span>
+      </div>
+    </div>
+    {% if booking.status == 'cancelled' %}
+    <div class="alert alert-danger mt-3 mb-0">This booking was cancelled.</div>
+    {% endif %}
+    {% endwith %}
+  </div>
+
+  <div class="cs-filter-panel">
+    <div class="d-flex justify-content-between py-1"><span class="text-muted small">Address</span><strong class="small text-end">{{ booking.address }}</strong></div>
+    <div class="d-flex justify-content-between py-1"><span class="text-muted small">Phone</span><strong class="small">{{ booking.customer_phone }}</strong></div>
+    {% if booking.notes %}
+    <div class="d-flex justify-content-between py-1"><span class="text-muted small">Notes</span><strong class="small text-end">{{ booking.notes }}</strong></div>
+    {% endif %}
+  </div>
+
+  <div class="text-center mt-4">
+    <a href="{% url 'marketplace:dashboard_customer' %}?phone={{ booking.customer_phone }}" class="btn btn-navy">Go to my bookings</a>
+  </div>
+</div>
+{% endblock %}
